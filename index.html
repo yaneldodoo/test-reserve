@@ -43,8 +43,30 @@ ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .cover{position:absolute;inset:0;background:rgba(20,24,26,.55);display:flex;align-items:center;justify-content:center;padding:32px;color:#fff;font-size:18px;font-weight:600;text-align:center;z-index:5}
 .cover[hidden]{display:none}
 #dw[hidden]{display:none}
+#notes[hidden]{display:none}
+.tsm{font-size:13px;margin-top:4px}
+.brow .b{white-space:nowrap}
+.panel summary{cursor:pointer}
+@media(max-width:700px){
+.app{grid-template-rows:auto minmax(0,1fr)}
+.panel{max-height:none;padding:10px 14px;gap:8px}
+.panel h1{font-size:22px}.panel h2{font-size:19px}
+body.ph-task .panel{max-height:40svh;overflow:auto}
+body.ph-pre .panel,body.ph-intro .panel{max-height:62svh;overflow:auto}
+body.ph-task .step{display:none}
+.tsm{font-size:12px}
+.row .b{padding:0 10px;white-space:nowrap}
+.brow{flex-wrap:nowrap}
+@media(max-width:380px){.row .b{font-size:13px;padding:0 8px}.chrono{font-size:16px}}
+body.ph-rate .wrap,body.ph-final .wrap,body.ph-out .wrap{display:none}
+body.ph-rate .panel,body.ph-final .panel,body.ph-out .panel{max-height:100svh}
+.task{font-size:14px;padding:8px 10px}
+.b{min-height:42px;padding:0 14px;font-size:15px}
+.chrono{font-size:20px}
+textarea{min-height:56px}
+}
 .only-m{display:none}
-@media(max-width:860px){.only-m{display:block}}
+@media(max-width:700px){.only-m{display:block}}
 .wrap{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;height:100%;overflow:hidden}
 .dk{display:flex;gap:14px;flex:1;min-height:0}
 .dk .card{flex:1;overflow:auto}
@@ -89,10 +111,9 @@ select.f{min-height:48px}
 .tabs button[aria-pressed=true]{background:#1F6B45;border-color:#1F6B45;color:#fff}
 .lock{height:100%;background:#2B3A33;color:#fff;display:flex;flex-direction:column;align-items:center;padding:96px 16px 40px;gap:20px}
 .notif{margin-top:40px;width:100%;background:rgba(255,255,255,.94);color:#1A1A1A;border:0;border-radius:20px;padding:16px;display:flex;gap:12px;text-align:left;cursor:pointer}
-@media(max-width:860px){
+@media(max-width:700px){
 .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;padding:0;align-items:stretch}
 .panel{border-radius:0;border-width:0 0 1px;max-height:48svh;padding:14px max(16px,env(safe-area-inset-left,0px));gap:10px}
-.panel h1{font-size:26px}.task{font-size:16px;padding:12px}
 .phone{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
 .hd{padding-top:16px}
 }
@@ -169,17 +190,17 @@ const FORM='https://docs.google.com/forms/d/e/1FAIpQLSdr3LsA0n1l9xEcydcY0SPbPyiG
 const ENT=['1785384519','1941053226','1168376658','1660879554','413396129','1909213961'];
 function tTxt(r){return (r.ok?'Terminée':'Abandonnée')+' | objectif atteint : '+(r.auto?'oui':'non')+' | temps '+mmss(r.ms)+' | '+r.clicks+' clics | facilité '+(r.rate||'?')+'/5 | parcours : '+r.path+(r.notes?' | pendant : '+r.notes:'')+(r.com?' | après : '+r.com:'')}
 function formUrl(){const v=[(T.name||'Anonyme')+' — '+LBL[T.fmt]].concat(T.res.map(tTxt)).concat(['Le plus difficile : '+(T.f1||'—')+' | À changer : '+(T.f2||'—')+' | note globale : '+(T.global||'?')+'/5']);return FORM+v.map((x,i)=>'&entry.'+ENT[i]+'='+encodeURIComponent(x)).join('')}
-function tbox(k){return '<div class="task"><p class="mute" style="font-size:14px;margin-bottom:6px"><b>Situation :</b> '+k.c+'</p><p style="margin:0"><b>Ta tâche :</b> '+k.t+'</p><p class="mute" style="font-size:14px;margin-top:6px"><b>C’est fini quand</b> '+k.f+'</p></div>'}
+function tbox(k){return '<div class="task"><p style="margin:0"><b>'+k.t+'</b></p><p class="mute tsm">'+k.c+' <i>Fini quand '+k.f+'</i></p></div>'}
 function scale(id,val){return '<div class="scale" id="'+id+'">'+[1,2,3,4,5].map(n=>'<button type="button" data-n="'+n+'" aria-pressed="'+(val===n)+'">'+n+'</button>').join('')+'</div>'}
 
 function panel(){
   const P=$('panel');let h='';
   if(T.phase==='intro'){
-    h='<p class="step">Test de l’application Réserve</p><h1>Merci de tester l’appli</h1><p><b>Réserve</b> est une appli qui garde la liste de ce que tu as à la maison (frigo, placards), prépare ta liste de courses et te prévient avant que les aliments se perdent.</p><p><b>Mets-toi dans la peau de Samuel</b> : étudiant, il vit seul, fait ses courses une fois par semaine avec un budget de 80 $, et jette souvent des aliments oubliés au frigo.</p><p>Tu vas faire <b>'+TASKS.length+(TASKS.length>1?' petites tâches':' petite tâche')+'</b> seul(e), sur une maquette de l’appli (l’écran affiché '+(innerWidth>860?'à droite':'en dessous')+'). Compte '+(TASKS.length>1?'environ 10':'2 à 3')+' minutes.</p><ol><li>Lis la consigne, puis appuie sur « Commencer » : le chrono démarre.</li><li>Fais la tâche en touchant l’écran de l’appli, sans aide. C’est l’appli qu’on teste, pas toi.</li><li>Écris tout ce qui te passe par la tête dans la case de notes.</li><li>À la fin, appuie sur « Envoyer mes résultats ».</li></ol><p class="mute">C’est une maquette : pas d’inscription, et certains boutons (comme « Repas ») ne mènent nulle part. C’est normal.</p><div><label for="fm">Format de l’appli à tester</label><select class="f" id="fm" style="margin-top:6px">'+Object.keys(LBL).map(k=>'<option value="'+k+'"'+(k===T.fmt?' selected':'')+'>'+LBL[k]+'</option>').join('')+'</select><p class="mute" style="margin-top:4px">Choisi automatiquement selon ton écran. Ne le change que si Yanel te l’a demandé.</p></div><div><label for="nm">Ton prénom</label><input class="f" id="nm" autocomplete="given-name" style="margin-top:6px"></div><button class="b" id="go">C’est parti</button>';
+    h='<h1>Test de l’appli Réserve</h1><p style="font-size:15px">Réserve aide à faire ses courses sans gaspiller. <b>Mets-toi dans la peau de Samuel</b>, étudiant qui vit seul (budget 80 $ par semaine). Fais les '+TASKS.length+' tâche'+(TASKS.length>1?'s':'')+' dans l’appli '+(innerWidth>700?'à droite':'en dessous')+', seul(e). Ce n’est pas toi qu’on teste, c’est l’appli. Maquette : pas d’inscription.</p><div class="row" style="flex-wrap:nowrap"><label for="nm" style="position:absolute;left:-9999px">Ton prénom</label><input class="f" id="nm" autocomplete="given-name" placeholder="Ton prénom" style="flex:1"><button class="b" id="go">C’est parti</button></div><details class="mute" style="font-size:13px"><summary>Format : '+LBL[T.fmt]+' (changer seulement si Yanel te l’a demandé)</summary><select class="f" id="fm" style="margin-top:6px">'+Object.keys(LBL).map(k=>'<option value="'+k+'"'+(k===T.fmt?' selected':'')+'>'+LBL[k]+'</option>').join('')+'</select></details>';
   } else if(T.phase==='task'&&!T.running){
     h='<p class="step">Tâche '+(T.i+1)+' sur '+TASKS.length+'</p>'+tbox(TASKS[T.i])+'<p class="mute">Le chrono démarre quand tu appuies sur « Commencer ».</p><button class="b" id="start">Commencer</button>';
   } else if(T.phase==='task'){
-    h='<div class="row"><p class="step">Tâche '+(T.i+1)+' sur '+TASKS.length+'</p><span class="chrono" id="chrono">0:00</span></div>'+tbox(TASKS[T.i])+'<p class="mute only-m" style="font-weight:600;color:var(--green)">Fais la tâche dans l’appli en dessous.</p><label for="notes">Ce que tu penses, au fur et à mesure</label><textarea id="notes" placeholder="Ex. je ne sais pas où cliquer, ce bouton n’est pas clair…"></textarea><div class="row"><button class="b" id="done">J’ai terminé</button><button class="b q" id="quit">Je n’y arrive pas</button></div><div id="dw" hidden class="task" style="background:#FEF0E1;color:#5A2504"><p style="margin:0 0 8px">La tâche ne semble pas finie. Relis « C’est fini quand », ou confirme si tu penses avoir terminé.</p><div class="row"><button class="b" id="cont">Je continue</button><button class="b o" id="sure">Oui, j’ai fini</button></div></div>';
+    h='<p class="step">Tâche '+(T.i+1)+' sur '+TASKS.length+'</p>'+tbox(TASKS[T.i])+'<div class="row brow"><button class="b" id="done">J’ai terminé</button><button class="b q" id="quit">Je bloque</button><button class="b o" id="nt">+ Note</button><span class="chrono" id="chrono">0:00</span></div><textarea id="notes" hidden placeholder="Ce que tu penses : je ne sais pas où cliquer, ce bouton n’est pas clair…"></textarea><div id="dw" hidden class="task" style="background:#FEF0E1;color:#5A2504"><p style="margin:0 0 8px">La tâche ne semble pas finie. Relis « C’est fini quand », ou confirme si tu penses avoir terminé.</p><div class="row"><button class="b" id="cont">Je continue</button><button class="b o" id="sure">Oui, j’ai fini</button></div></div>';
   } else if(T.phase==='rate'){
     h='<p class="step">Tâche '+(T.i+1)+' sur '+TASKS.length+' · '+mmss(T.res[T.i].ms)+'</p><h2>C’était facile ?</h2><p class="mute">1 = très difficile, 5 = très facile</p>'+scale('sc',T.rate)+'<label for="com">Un commentaire sur cette tâche ? (facultatif)</label><textarea id="com"></textarea><button class="b" id="next">'+(T.i<TASKS.length-1?'Tâche suivante':'Dernières questions')+'</button>';
   } else if(T.phase==='final'){
@@ -191,15 +212,15 @@ function panel(){
   const on=(id,f)=>{const el=$(id);if(el)el.addEventListener('click',f)};
   on('go',()=>{T.name=$('nm').value.trim();T.phase='task';panel()});
   const fm=$('fm');if(fm)fm.addEventListener('change',()=>{setFmt(fm.value);panel()});
-  on('start',startTask);on('done',()=>{if(!TASKS[T.i].ok()){$('dw').hidden=false;return}endTask(false)});on('cont',()=>{$('dw').hidden=true});on('sure',()=>endTask(false));on('quit',()=>endTask(true));
+  on('start',startTask);on('done',()=>{if(!TASKS[T.i].ok()){$('dw').hidden=false;$('dw').scrollIntoView({block:'end'});return}endTask(false)});on('cont',()=>{$('dw').hidden=true});on('nt',()=>{const n=$('notes');n.hidden=!n.hidden;if(!n.hidden)n.focus()});on('sure',()=>endTask(false));on('quit',()=>endTask(true));
   const sc=(id,set)=>{const el=$(id);if(el)el.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;set(+b.dataset.n);el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))})};
   sc('sc',n=>T.rate=n);sc('sg',n=>T.global=n);
   on('next',()=>{T.res[T.i].rate=T.rate;T.res[T.i].com=$('com').value.trim();if(T.i<TASKS.length-1){T.i++;T.phase='task'}else T.phase='final';panel()});
   on('fin',()=>{T.f1=$('f1').value.trim();T.f2=$('f2').value.trim();T.phase='out';draw();panel()});
   if(T.phase==='out'){$('send').href=formUrl();$('out').textContent=results();on('copy',()=>{const m=$('cmsg');try{navigator.clipboard.writeText($('out').textContent).then(()=>m.textContent='Copié !',()=>m.textContent='Sélectionne le texte et copie-le à la main.')}catch(e){m.textContent='Sélectionne le texte et copie-le à la main.'}})}
-  P.scrollTop=0;
+  P.scrollTop=0;document.body.className='ph-'+(T.phase==='task'&&!T.running?'pre':T.phase);
 }
-function fit(){const d=$('dev'),w=$('wrap');if(T.fmt==='telephone'){d.style.cssText='';const ap=$('app').style;ap.gridTemplateColumns='';ap.gridTemplateRows='';$('panel').style.maxHeight='';return}const [a,b]=DIM[T.fmt];const side=innerWidth>860||innerWidth>innerHeight;const ap=$('app').style;ap.gridTemplateColumns=side?(innerWidth>860?'minmax(0,400px) minmax(0,1fr)':'minmax(0,280px) minmax(0,1fr)'):'';ap.gridTemplateRows=side&&innerWidth<=860?'100%':'';$('panel').style.maxHeight=side&&innerWidth<=860?'100svh':'';const W=w.clientWidth||innerWidth,H=w.clientHeight||innerHeight*.5;const k=Math.min((W-16)/(a+20),(H-16)/(b+20),1);d.style.cssText='width:'+a+'px;height:'+b+'px;flex:none;border-radius:24px;transform:scale('+k+');transform-origin:center'}
+function fit(){const d=$('dev'),w=$('wrap');if(T.fmt==='telephone'){d.style.cssText='';const ap=$('app').style;ap.gridTemplateColumns='';ap.gridTemplateRows='';$('panel').style.maxHeight='';return}const [a,b]=DIM[T.fmt];const side=innerWidth>700||innerWidth>innerHeight;const ap=$('app').style;ap.gridTemplateColumns=side?(innerWidth>1100?'minmax(0,400px) minmax(0,1fr)':'minmax(0,240px) minmax(0,1fr)'):'';ap.padding=side&&innerWidth<=1100?'12px':'';ap.gap=side&&innerWidth<=1100?'12px':'';ap.gridTemplateRows=side&&innerWidth<=700?'100%':'';$('panel').style.maxHeight=side&&innerWidth<=1100?'calc(100svh - 24px)':'';const W=w.clientWidth||innerWidth,H=w.clientHeight||innerHeight*.5;const k=Math.min((W-16)/(a+20),(H-16)/(b+20),1);d.style.cssText='width:'+a+'px;height:'+b+'px;flex:none;border-radius:24px;transform:scale('+k+');transform-origin:center'}
 function setFmt(f){T.fmt=f;TASKS=BY[f];S.screen=TASKS[0].start;draw();requestAnimationFrame(fit)}
 const ro=new ResizeObserver(()=>fit());
 const Q=new URLSearchParams(location.search).get('ecran');
