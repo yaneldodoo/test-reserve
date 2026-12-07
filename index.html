@@ -202,6 +202,8 @@ function panel(){
 function fit(){const d=$('dev'),w=$('wrap');if(T.fmt==='telephone'){d.style.cssText='';const ap=$('app').style;ap.gridTemplateColumns='';ap.gridTemplateRows='';$('panel').style.maxHeight='';return}const [a,b]=DIM[T.fmt];const side=innerWidth>860||innerWidth>innerHeight;const ap=$('app').style;ap.gridTemplateColumns=side?(innerWidth>860?'minmax(0,400px) minmax(0,1fr)':'minmax(0,280px) minmax(0,1fr)'):'';ap.gridTemplateRows=side&&innerWidth<=860?'100%':'';$('panel').style.maxHeight=side&&innerWidth<=860?'100svh':'';const W=w.clientWidth||innerWidth,H=w.clientHeight||innerHeight*.5;const k=Math.min((W-16)/(a+20),(H-16)/(b+20),1);d.style.cssText='width:'+a+'px;height:'+b+'px;flex:none;border-radius:24px;transform:scale('+k+');transform-origin:center'}
 function setFmt(f){T.fmt=f;TASKS=BY[f];S.screen=TASKS[0].start;draw();requestAnimationFrame(fit)}
 const ro=new ResizeObserver(()=>fit());
-setFmt(T.fmt);panel();ro.observe($('wrap'));
+const Q=new URLSearchParams(location.search).get('ecran');
+if(Q&&SCR[Q.replace('-alerte','')]){const k=Q.replace('-alerte','');if(Q.endsWith('-alerte'))S.pates='warn';if(k==='magP')S.checked={lait:true,oeufs:true,pain:true};const D={magP:[844,390],ranT:[768,1024],ordi:[1280,800]}[k]||[390,844];document.body.style.overflow='visible';document.documentElement.style.height='auto';document.body.style.height='auto';document.body.innerHTML='<div class="p" style="width:'+D[0]+'px;height:'+D[1]+'px">'+SCR[k]()+'</div>';}
+else{setFmt(T.fmt);panel();ro.observe($('wrap'));}
 }
 </script>
